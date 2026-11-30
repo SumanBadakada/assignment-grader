@@ -54,7 +54,7 @@ Everything is set through environment variables. Nothing secret lives in the rep
 | `ADMIN_EMAILS` | Comma-separated accounts that can edit rubrics and see every run. |
 | `SECRET_KEY` | Session signing key. Use a long random value. |
 | `DATA_DIR` | Where the SQLite database lives. Default `./data`. |
-| `DATABASE_URL` | Optional Postgres URL instead of SQLite. |
+| `DATABASE_URL` | Postgres URL instead of SQLite. Needed on hosts without a persistent disk, such as Render's free plan. |
 | `GRADER_CONCURRENCY` | Number of memos graded in parallel. Default 4. |
 
 ## Privacy
@@ -84,11 +84,14 @@ To try the interface without an API key, run `python backend/scripts/demo_server
 
 ## Deploy (Render)
 
-`render.yaml` defines a Docker web service with a 1 GB persistent disk at `/data`. To deploy:
+`render.yaml` defines a Docker web service on Render's **free** plan. The free plan has no persistent disk, so the app keeps its data in an external Postgres database. To deploy at no cost:
 
-1. In Render, choose **New → Blueprint** and connect this repository.
-2. Set `APP_USERS`, `ADMIN_EMAILS` and `ANTHROPIC_API_KEY`. Render generates `SECRET_KEY` itself.
-3. Deploy. Health check: `/api/health`.
+1. Create a free Postgres database (for example at neon.tech or supabase.com) and copy its connection string (`postgresql://...`).
+2. In Render, choose **New → Blueprint** and connect this repository.
+3. Set `DATABASE_URL` to that connection string, plus `APP_USERS` and `ADMIN_EMAILS`. Leave `ANTHROPIC_API_KEY` blank until you have a key. Render generates `SECRET_KEY` itself.
+4. Deploy. Health check: `/api/health`.
+
+A free service sleeps after 15 minutes without visits and takes about a minute to wake. Grading that was in progress resumes when it wakes. For an always-on service, switch to `plan: starter` (paid) and either keep `DATABASE_URL` or add a disk at `/data` and drop it.
 
 The same Dockerfile runs on any host that runs containers.
 
