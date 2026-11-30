@@ -34,8 +34,8 @@ To catch prompt injections, add canaries to a profile, for example:
 ```json
 "rules": {
   "canaries": [
-    {"word": "umbrella", "where": "last_paragraph"},
-    {"word": "worm", "where": "paragraph:3"}
+    {"word": "lighthouse", "where": "last_paragraph"},
+    {"word": "pebble", "where": "paragraph:3"}
   ]
 }
 ```
