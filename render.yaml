@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: assignment-grader
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: grader-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: APP_USERS
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GRADER_MODEL
+        value: claude-sonnet-5-5
