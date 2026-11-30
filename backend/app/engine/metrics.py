@@ -127,7 +127,7 @@ def _paragraphs(body_text: str) -> list[str]:
 
 def check_canaries(body_text: str, canaries: list[dict]) -> list[dict]:
     """
-    A canary is {"word": "umbrella", "where": "last_paragraph" | "paragraph:3" | "anywhere"}.
+    A canary is {"word": "lighthouse", "where": "last_paragraph" | "paragraph:3" | "anywhere"}.
     Returns hits with where they were found. A hit is a flag for the instructor,
     never an automatic penalty.
     """

@@ -41,7 +41,7 @@ export default function Profiles() {
       <p className="muted">
         Each rubric is a profile: criteria, mark levels, how the overall grade is worked out, and hard rules. To add a
         new assignment, pick the closest one, change its <code>id</code> and edit. Canaries are planted words from a
-        prompt injection, for example <code>{`{"word": "umbrella", "where": "last_paragraph"}`}</code>.
+        prompt injection, for example <code>{`{"word": "lighthouse", "where": "last_paragraph"}`}</code>.
       </p>
       <div className="row gap wrap">
         {profiles.map((p) => (

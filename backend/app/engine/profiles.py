@@ -198,7 +198,96 @@ INDUCTIVE_MEMO = {
     },
 }
 
-SEED_PROFILES = [ES729_EMAIL_MEMO, INDUCTIVE_MEMO]
+DEDUCTIVE_MEMO_A4 = {
+    "id": "sm275-a4-deductive-memo",
+    "name": "SM275 A4 Deductive Memo (Situation / Complication / Resolution)",
+    "course": "SM275",
+    "levels": ["Exceeds", "Meets", "Approaches"],
+    "failing_level": "Approaches",
+    "overall": {
+        "type": "weighted",
+        # The memo is 70% of A4 (Verbal Debate is the other 30%, graded separately).
+        "level_points": {"Exceeds": None, "Meets": None, "Approaches": None},
+    },
+    "citation_criterion": "support_outside_research",
+    "voice": "generic",
+    "word_target": 900,
+    "tolerance": 0.10,
+    "extra_guidance": (
+        "Students argue the OPPOSITE stance from their Verbal Debate, writing in an assigned role to an "
+        "assigned executive (e.g. JPMorgan Chase, GE HealthCare, Uber, Anthropic, Walmart, CoreWeave). "
+        "Check that the memo is addressed to the right audience for its role.\n"
+        "The GenAI Appendix is a separate file: say in flags that the instructor must confirm it."
+    ),
+    "criteria": [
+        {
+            "key": "situation", "label": "Deductive structure: The Situation", "weight": 10,
+            "descriptors": {
+                "Approaches": "Not factual or controversial; too basic or advanced; does not establish the key topic; too much or too little context; does not lead to the Complication",
+                "Meets": "Factual and non-controversial for the audience; appropriate context to orient the audience; effective beginning",
+                "Exceeds": "Meets, plus establishes the key topic addressed in each category, leads logically to the Complication, supporting points presented inductively",
+            },
+        },
+        {
+            "key": "complication", "label": "Deductive structure: The Complication", "weight": 10,
+            "descriptors": {
+                "Approaches": "Adds no new information or interpretation; does not make the case for change; does not lead to the required Resolution",
+                "Meets": "Adds new information or interpretation and makes a case for change",
+                "Exceeds": "Meets, plus the case for change leads directly to the validity of the recommendation, continues the key topic from the Situation, points presented inductively",
+            },
+        },
+        {
+            "key": "resolution", "label": "Deductive structure: The Resolution", "weight": 10,
+            "descriptors": {
+                "Approaches": "Does not follow from the Situation and Complication; supported by reasons rather than actions; misses the assignment's requirements",
+                "Meets": "Establishes the recommendation for the audience, supported by actions",
+                "Exceeds": "Meets, plus follows clearly from Situation and Complication, resolves the key topic, supported solely by high-impact actions presented inductively",
+            },
+        },
+        {
+            "key": "synthesis_headlines_audience", "label": "Synthesis, Headlines and Audience's Needs", "weight": 10,
+            "descriptors": {
+                "Approaches": "Main idea absent, not a claim, or a summary; subject line or headlines missing, not claims, or wrong length; does not address the audience's needs",
+                "Meets": "Main idea in the introduction, framed as a claim; subject line and headlines are claims; argument responds to the audience's problem",
+                "Exceeds": "Meets, plus main idea responds directly to the audience's key concerns; subject line, headlines, main idea and topic sentences synthesize the full discussion",
+            },
+        },
+        {
+            "key": "support_outside_research", "label": "Support from Outside Research", "weight": 10,
+            "descriptors": {
+                "Approaches": "Low-quality sources; Situation or Complication supported by 0-2 sources; citations missing, incomplete, unannotated, or not on each page",
+                "Meets": "Credible sources; at least 3 distinct sources in the Situation or Complication",
+                "Exceeds": "Meets, plus high-quality, highly credible sources that add significant credibility",
+            },
+            "guidance": "CMS footnotes on each page plus a full bibliography are required.",
+        },
+        {
+            "key": "integration_outside_research", "label": "Integration of Outside Research", "weight": 10,
+            "descriptors": {
+                "Approaches": "A category has fewer than 3 supporting points, or evidence does not support its headline",
+                "Meets": "Each category has 3-5 supporting points that support its headline",
+                "Exceeds": "Meets, plus categories show the validity of the main idea and every piece of evidence directly supports its point",
+            },
+        },
+        {
+            "key": "five_cs", "label": "The 5 Cs, Introduction/Conclusion and Logistics", "weight": 10,
+            "descriptors": {
+                "Approaches": "Language does not follow the 5 Cs; introduction or conclusion unprofessional or wrong length; below Questrom document standards; GenAI Appendix missing",
+                "Meets": "Language follows the 5 Cs; introduction and conclusion frame the argument; meets most document standards; GenAI Appendix submitted",
+                "Exceeds": "Meets, plus language exemplifies the 5 Cs; introduction gives context, road map and main idea; conclusion restates the main idea and next steps; meets all standards",
+            },
+        },
+    ],
+    "rules": {
+        "late_blocks_top_grade": False,
+        "no_citations_fails": True,
+        # Planted prompt-injection words are secret: add them on the Rubrics page, which
+        # stores them in the database, never in this public repository.
+        "canaries": [],
+    },
+}
+
+SEED_PROFILES = [ES729_EMAIL_MEMO, INDUCTIVE_MEMO, DEDUCTIVE_MEMO_A4]
 
 
 def validate_profile(p: dict) -> list[str]:

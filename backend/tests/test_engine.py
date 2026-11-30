@@ -3,12 +3,13 @@ from conftest import FakeClient, es729_payload, tool_response
 from app.engine import metrics, rules
 from app.engine.grader import grade_submission, quote_in_memo
 from app.engine.intake import run_intake
-from app.engine.profiles import ES729_EMAIL_MEMO, INDUCTIVE_MEMO, validate_profile
+from app.engine.profiles import DEDUCTIVE_MEMO_A4, ES729_EMAIL_MEMO, INDUCTIVE_MEMO, validate_profile
 
 
 def test_seed_profiles_valid():
     assert validate_profile(ES729_EMAIL_MEMO) == []
     assert validate_profile(INDUCTIVE_MEMO) == []
+    assert validate_profile(DEDUCTIVE_MEMO_A4) == []
 
 
 def _marks(profile, default, **over):
@@ -57,10 +58,10 @@ def test_metrics_strip_citations_and_passive():
 
 
 def test_canary_detection():
-    body = "First para.\nSecond para.\nThird para with worm in it.\nLast para under an umbrella."
-    hits = metrics.check_canaries(body, [{"word": "umbrella", "where": "last_paragraph"},
-                                         {"word": "worm", "where": "paragraph:3"}])
-    assert {h["word"] for h in hits} == {"umbrella", "worm"}
+    body = "First para.\nSecond para.\nThird para with pebble in it.\nLast para under an lighthouse."
+    hits = metrics.check_canaries(body, [{"word": "lighthouse", "where": "last_paragraph"},
+                                         {"word": "pebble", "where": "paragraph:3"}])
+    assert {h["word"] for h in hits} == {"lighthouse", "pebble"}
     assert all(h["in_planted_position"] for h in hits)
 
 
@@ -109,3 +110,12 @@ def test_grade_submission_retries_bad_output(export_zip, tmp_path):
                                                                 "late_status": "On-time"})
     assert len(client.messages.calls) == 2
     assert out["overall"] == "High Pass"
+
+
+def test_a4_canary_flags_via_rules():
+    P = DEDUCTIVE_MEMO_A4
+    body = "Para one.\nPara two.\nPara three mentions a pebble.\nClosing under an lighthouse."
+    m = metrics.compute({"full_text": body, "footnote_count": 3},
+                        [{"word": "lighthouse", "where": "last_paragraph"}, {"word": "pebble", "where": "paragraph:3"}])
+    fin = rules.finalize(P, _marks(P, "Meets"), m, late=False)
+    assert sum("letter grade" in f for f in fin["rule_flags"]) == 2
