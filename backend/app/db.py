@@ -68,8 +68,17 @@ class Submission(SQLModel, table=True):
     graded_at: Optional[datetime] = None
 
 
+def normalize_url(url: str) -> str:
+    """Hosted Postgres providers (Neon, Supabase, Render) hand out postgres:// or
+    postgresql:// URLs; SQLAlchemy needs the psycopg driver named explicitly."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def make_engine(url: str | None = None):
-    url = url or settings.database_url
+    url = normalize_url(url or settings.database_url)
     if url.startswith("sqlite:///"):
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         return create_engine(url, connect_args={"check_same_thread": False})

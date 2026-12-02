@@ -2,15 +2,17 @@ services:
   - type: web
     name: assignment-grader
     runtime: docker
-    plan: starter
+    # Free plan: no persistent disk, so grades are kept in an external Postgres
+    # database (for example a free Neon or Supabase project) via DATABASE_URL.
+    # To use Render's paid Starter plan with a disk instead, set plan: starter
+    # and add:  disk: {name: grader-data, mountPath: /data, sizeGB: 1}
+    plan: free
     healthCheckPath: /api/health
-    disk:
-      name: grader-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: SECRET_KEY
         generateValue: true
+      - key: DATABASE_URL
+        sync: false
       - key: APP_USERS
         sync: false
       - key: ADMIN_EMAILS

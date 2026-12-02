@@ -119,3 +119,10 @@ def test_a4_canary_flags_via_rules():
                         [{"word": "lighthouse", "where": "last_paragraph"}, {"word": "pebble", "where": "paragraph:3"}])
     fin = rules.finalize(P, _marks(P, "Meets"), m, late=False)
     assert sum("letter grade" in f for f in fin["rule_flags"]) == 2
+
+
+def test_postgres_url_normalized():
+    from app.db import normalize_url
+    assert normalize_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert normalize_url("postgresql://u:p@h/db?sslmode=require") == "postgresql+psycopg://u:p@h/db?sslmode=require"
+    assert normalize_url("sqlite:///x.db") == "sqlite:///x.db"
